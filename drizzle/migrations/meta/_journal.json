@@ -15,6 +15,13 @@
       "when": 1797709654861,
       "tag": "0001_memenova_profiles_library",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797710102938,
+      "tag": "0002_creator_community",
+      "breakpoints": true
     }
   ]
 }

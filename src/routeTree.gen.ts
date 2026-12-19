@@ -10,18 +10,34 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiPublicCreationsRouteImport } from './routes/api/public/creations'
+import { Route as ApiPublicCreatorsRouteImport } from './routes/api/public/creators'
 import { Route as ApiPublicFavoritesRouteImport } from './routes/api/public/favorites'
+import { Route as ApiPublicFollowsRouteImport } from './routes/api/public/follows'
 import { Route as ApiPublicImageRouteImport } from './routes/api/public/image'
+import { Route as ApiPublicNotificationsRouteImport } from './routes/api/public/notifications'
 import { Route as ApiPublicPacksRouteImport } from './routes/api/public/packs'
 import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
 import { Route as ApiPublicReportsRouteImport } from './routes/api/public/reports'
 import { Route as ApiPublicSearchRouteImport } from './routes/api/public/search'
 import { Route as ApiPublicStickersRouteImport } from './routes/api/public/stickers'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicCreationsIdRouteImport } from './routes/api/public/creations.$id'
+import { Route as ApiPublicCreatorsIdRouteImport } from './routes/api/public/creators.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCreationsRoute = ApiPublicCreationsRouteImport.update({
+  id: '/api/public/creations',
+  path: '/api/public/creations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCreatorsRoute = ApiPublicCreatorsRouteImport.update({
+  id: '/api/public/creators',
+  path: '/api/public/creators',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFavoritesRoute = ApiPublicFavoritesRouteImport.update({
@@ -29,9 +45,19 @@ const ApiPublicFavoritesRoute = ApiPublicFavoritesRouteImport.update({
   path: '/api/public/favorites',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFollowsRoute = ApiPublicFollowsRouteImport.update({
+  id: '/api/public/follows',
+  path: '/api/public/follows',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicImageRoute = ApiPublicImageRouteImport.update({
   id: '/api/public/image',
   path: '/api/public/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNotificationsRoute = ApiPublicNotificationsRouteImport.update({
+  id: '/api/public/notifications',
+  path: '/api/public/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPacksRoute = ApiPublicPacksRouteImport.update({
@@ -64,81 +90,131 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCreationsIdRoute = ApiPublicCreationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicCreationsRoute,
+} as any)
+const ApiPublicCreatorsIdRoute = ApiPublicCreatorsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicCreatorsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/public/creations': typeof ApiPublicCreationsRouteWithChildren
+  '/api/public/creators': typeof ApiPublicCreatorsRouteWithChildren
   '/api/public/favorites': typeof ApiPublicFavoritesRoute
+  '/api/public/follows': typeof ApiPublicFollowsRoute
   '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packs': typeof ApiPublicPacksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/stickers': typeof ApiPublicStickersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/creations/$id': typeof ApiPublicCreationsIdRoute
+  '/api/public/creators/$id': typeof ApiPublicCreatorsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/public/creations': typeof ApiPublicCreationsRouteWithChildren
+  '/api/public/creators': typeof ApiPublicCreatorsRouteWithChildren
   '/api/public/favorites': typeof ApiPublicFavoritesRoute
+  '/api/public/follows': typeof ApiPublicFollowsRoute
   '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packs': typeof ApiPublicPacksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/stickers': typeof ApiPublicStickersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/creations/$id': typeof ApiPublicCreationsIdRoute
+  '/api/public/creators/$id': typeof ApiPublicCreatorsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/public/creations': typeof ApiPublicCreationsRouteWithChildren
+  '/api/public/creators': typeof ApiPublicCreatorsRouteWithChildren
   '/api/public/favorites': typeof ApiPublicFavoritesRoute
+  '/api/public/follows': typeof ApiPublicFollowsRoute
   '/api/public/image': typeof ApiPublicImageRoute
+  '/api/public/notifications': typeof ApiPublicNotificationsRoute
   '/api/public/packs': typeof ApiPublicPacksRoute
   '/api/public/profile': typeof ApiPublicProfileRoute
   '/api/public/reports': typeof ApiPublicReportsRoute
   '/api/public/search': typeof ApiPublicSearchRoute
   '/api/public/stickers': typeof ApiPublicStickersRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/creations/$id': typeof ApiPublicCreationsIdRoute
+  '/api/public/creators/$id': typeof ApiPublicCreatorsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/api/public/creations'
+    | '/api/public/creators'
     | '/api/public/favorites'
+    | '/api/public/follows'
     | '/api/public/image'
+    | '/api/public/notifications'
     | '/api/public/packs'
     | '/api/public/profile'
     | '/api/public/reports'
     | '/api/public/search'
     | '/api/public/stickers'
     | '/api/public/version'
+    | '/api/public/creations/$id'
+    | '/api/public/creators/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/api/public/creations'
+    | '/api/public/creators'
     | '/api/public/favorites'
+    | '/api/public/follows'
     | '/api/public/image'
+    | '/api/public/notifications'
     | '/api/public/packs'
     | '/api/public/profile'
     | '/api/public/reports'
     | '/api/public/search'
     | '/api/public/stickers'
     | '/api/public/version'
+    | '/api/public/creations/$id'
+    | '/api/public/creators/$id'
   id:
     | '__root__'
     | '/'
+    | '/api/public/creations'
+    | '/api/public/creators'
     | '/api/public/favorites'
+    | '/api/public/follows'
     | '/api/public/image'
+    | '/api/public/notifications'
     | '/api/public/packs'
     | '/api/public/profile'
     | '/api/public/reports'
     | '/api/public/search'
     | '/api/public/stickers'
     | '/api/public/version'
+    | '/api/public/creations/$id'
+    | '/api/public/creators/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiPublicCreationsRoute: typeof ApiPublicCreationsRouteWithChildren
+  ApiPublicCreatorsRoute: typeof ApiPublicCreatorsRouteWithChildren
   ApiPublicFavoritesRoute: typeof ApiPublicFavoritesRoute
+  ApiPublicFollowsRoute: typeof ApiPublicFollowsRoute
   ApiPublicImageRoute: typeof ApiPublicImageRoute
+  ApiPublicNotificationsRoute: typeof ApiPublicNotificationsRoute
   ApiPublicPacksRoute: typeof ApiPublicPacksRoute
   ApiPublicProfileRoute: typeof ApiPublicProfileRoute
   ApiPublicReportsRoute: typeof ApiPublicReportsRoute
@@ -156,6 +232,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/creations': {
+      id: '/api/public/creations'
+      path: '/api/public/creations'
+      fullPath: '/api/public/creations'
+      preLoaderRoute: typeof ApiPublicCreationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/creators': {
+      id: '/api/public/creators'
+      path: '/api/public/creators'
+      fullPath: '/api/public/creators'
+      preLoaderRoute: typeof ApiPublicCreatorsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/favorites': {
       id: '/api/public/favorites'
       path: '/api/public/favorites'
@@ -163,11 +253,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFavoritesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/follows': {
+      id: '/api/public/follows'
+      path: '/api/public/follows'
+      fullPath: '/api/public/follows'
+      preLoaderRoute: typeof ApiPublicFollowsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/image': {
       id: '/api/public/image'
       path: '/api/public/image'
       fullPath: '/api/public/image'
       preLoaderRoute: typeof ApiPublicImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/notifications': {
+      id: '/api/public/notifications'
+      path: '/api/public/notifications'
+      fullPath: '/api/public/notifications'
+      preLoaderRoute: typeof ApiPublicNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/packs': {
@@ -212,13 +316,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/creations/$id': {
+      id: '/api/public/creations/$id'
+      path: '/$id'
+      fullPath: '/api/public/creations/$id'
+      preLoaderRoute: typeof ApiPublicCreationsIdRouteImport
+      parentRoute: typeof ApiPublicCreationsRoute
+    }
+    '/api/public/creators/$id': {
+      id: '/api/public/creators/$id'
+      path: '/$id'
+      fullPath: '/api/public/creators/$id'
+      preLoaderRoute: typeof ApiPublicCreatorsIdRouteImport
+      parentRoute: typeof ApiPublicCreatorsRoute
+    }
   }
 }
 
+interface ApiPublicCreationsRouteChildren {
+  ApiPublicCreationsIdRoute: typeof ApiPublicCreationsIdRoute
+}
+
+const ApiPublicCreationsRouteChildren: ApiPublicCreationsRouteChildren = {
+  ApiPublicCreationsIdRoute: ApiPublicCreationsIdRoute,
+}
+
+const ApiPublicCreationsRouteWithChildren =
+  ApiPublicCreationsRoute._addFileChildren(ApiPublicCreationsRouteChildren)
+
+interface ApiPublicCreatorsRouteChildren {
+  ApiPublicCreatorsIdRoute: typeof ApiPublicCreatorsIdRoute
+}
+
+const ApiPublicCreatorsRouteChildren: ApiPublicCreatorsRouteChildren = {
+  ApiPublicCreatorsIdRoute: ApiPublicCreatorsIdRoute,
+}
+
+const ApiPublicCreatorsRouteWithChildren =
+  ApiPublicCreatorsRoute._addFileChildren(ApiPublicCreatorsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiPublicCreationsRoute: ApiPublicCreationsRouteWithChildren,
+  ApiPublicCreatorsRoute: ApiPublicCreatorsRouteWithChildren,
   ApiPublicFavoritesRoute: ApiPublicFavoritesRoute,
+  ApiPublicFollowsRoute: ApiPublicFollowsRoute,
   ApiPublicImageRoute: ApiPublicImageRoute,
+  ApiPublicNotificationsRoute: ApiPublicNotificationsRoute,
   ApiPublicPacksRoute: ApiPublicPacksRoute,
   ApiPublicProfileRoute: ApiPublicProfileRoute,
   ApiPublicReportsRoute: ApiPublicReportsRoute,

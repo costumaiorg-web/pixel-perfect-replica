@@ -30,6 +30,78 @@ export type Database = {
         }
         Relationships: []
       }
+      creations: {
+        Row: {
+          attribution: string | null
+          caption: string
+          created_at: string
+          height: number
+          id: string
+          image_path: string
+          is_public: boolean
+          mime: string
+          published_at: string | null
+          source_name: string | null
+          source_url: string | null
+          tags: string[]
+          template_asset_id: string | null
+          template_title: string | null
+          title: string
+          updated_at: string
+          user_id: string
+          width: number
+        }
+        ComputedFields: never
+        Insert: {
+          attribution?: string | null
+          caption?: string
+          created_at?: string
+          height?: number
+          id?: string
+          image_path: string
+          is_public?: boolean
+          mime?: string
+          published_at?: string | null
+          source_name?: string | null
+          source_url?: string | null
+          tags?: string[]
+          template_asset_id?: string | null
+          template_title?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          width?: number
+        }
+        Update: {
+          attribution?: string | null
+          caption?: string
+          created_at?: string
+          height?: number
+          id?: string
+          image_path?: string
+          is_public?: boolean
+          mime?: string
+          published_at?: string | null
+          source_name?: string | null
+          source_url?: string | null
+          tags?: string[]
+          template_asset_id?: string | null
+          template_title?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          width?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       favorites: {
         Row: {
           asset: NonNullable<Json>
@@ -60,28 +132,127 @@ export type Database = {
           },
         ]
       }
-      profiles: {
+      follows: {
         Row: {
           created_at: string
-          display_name: string
-          id: string
-          settings: NonNullable<Json>
-          updated_at: string
+          follower_id: string
+          following_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
-          display_name?: string
-          id: string
-          settings?: NonNullable<Json>
-          updated_at?: string
+          follower_id?: string
+          following_id: string
         }
         Update: {
           created_at?: string
-          display_name?: string
+          follower_id?: string
+          following_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follows_follower_id_fkey"
+            columns: ["follower_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follows_following_id_fkey"
+            columns: ["following_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          actor_id: string
+          created_at: string
+          creation_id: string | null
+          id: string
+          kind: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          created_at?: string
+          creation_id?: string | null
           id?: string
+          kind: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          actor_id?: string
+          created_at?: string
+          creation_id?: string | null
+          id?: string
+          kind?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_creation_id_fkey"
+            columns: ["creation_id"]
+            isOneToOne: false
+            referencedRelation: "creations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_path: string | null
+          bio: string
+          created_at: string
+          display_name: string
+          id: string
+          is_public: boolean
+          settings: NonNullable<Json>
+          updated_at: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          display_name?: string
+          id: string
+          is_public?: boolean
           settings?: NonNullable<Json>
           updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          avatar_path?: string | null
+          bio?: string
+          created_at?: string
+          display_name?: string
+          id?: string
+          is_public?: boolean
+          settings?: NonNullable<Json>
+          updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -219,12 +390,65 @@ export type Database = {
         }
         Relationships: []
       }
+      user_settings: {
+        Row: {
+          notification_prefs: NonNullable<Json>
+          settings: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          notification_prefs?: NonNullable<Json>
+          settings?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          notification_prefs?: NonNullable<Json>
+          settings?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_public_profile: { Args: { target: string }; Returns: boolean }
+      list_follow_profiles: {
+        Args: {
+          direction: string
+          page_offset: number
+          page_size: number
+          target: string
+        }
+        Returns: {
+          avatar_path: string
+          bio: string
+          display_name: string
+          id: string
+          username: string
+        }[]
+      }
+      profile_stats: {
+        Args: { target: string }
+        Returns: {
+          creations: number
+          followers: number
+          following: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

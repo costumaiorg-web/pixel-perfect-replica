@@ -61,6 +61,59 @@ export function addFavorite(input: AddFavoriteInput): Promise<AddFavoriteOutput>
   return api.post<AddFavoriteOutput>(`/api/public/favorites`, input);
 }
 
+export interface ClearNotificationsOutput {
+  cleared: boolean;
+}
+export function clearNotifications(): Promise<ClearNotificationsOutput> {
+  return api.delete<ClearNotificationsOutput>(`/api/public/notifications`);
+}
+
+export interface CreateCreationInput {
+  title: string;
+  caption?: string;
+  /**
+   * @maxItems 8
+   */
+  tags?: string[];
+  base64: string;
+  mime: "image/jpeg" | "image/png" | "image/webp";
+  width: number;
+  height: number;
+  isPublic?: boolean;
+  templateAssetId?: string;
+  templateTitle?: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  attribution?: string;
+}
+export interface CreateCreationOutput {
+  id: string;
+  title: string;
+  caption: string;
+  tags: string[];
+  imageUrl: string;
+  width: number;
+  height: number;
+  isPublic: boolean;
+  createdAt: string;
+  publishedAt: string | null;
+  templateAssetId: string | null;
+  templateTitle: string | null;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  attribution: string | null;
+  creator: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+}
+/** Saves a meme made in the editor to the account. Private unless the person chose to publish. */
+export function createCreation(input: CreateCreationInput): Promise<CreateCreationOutput> {
+  return api.post<CreateCreationOutput>(`/api/public/creations`, input);
+}
+
 export interface CreateTakedownReportInput {
   assetId: string;
   imageUrl: string;
@@ -81,9 +134,20 @@ export function createTakedownReport(input: CreateTakedownReportInput): Promise<
 export interface DeleteAccountOutput {
   deleted: boolean;
 }
-/** Deletes the signed-in account with its profile, favorites and sticker packs. */
+/** Deletes the signed-in account with its profile, creations, follows, notifications, favorites and sticker packs. */
 export function deleteAccount(): Promise<DeleteAccountOutput> {
   return api.delete<DeleteAccountOutput>(`/api/public/profile`);
+}
+
+export interface DeleteCreationInput {
+  id: string;
+}
+export interface DeleteCreationOutput {
+  id: string;
+}
+export function deleteCreation(input: DeleteCreationInput): Promise<DeleteCreationOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteCreationOutput>(`/api/public/creations/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface DeletePackInput {
@@ -119,8 +183,110 @@ export function fetchImage(input: FetchImageInput): Promise<FetchImageOutput> {
   return api.get<FetchImageOutput>(`/api/public/image` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface FollowCreatorInput {
+  id: string;
+}
+export interface FollowCreatorOutput {
+  isFollowing: boolean;
+  stats: {
+    creations: number;
+    followers: number;
+    following: number;
+  };
+}
+export function followCreator(input: FollowCreatorInput): Promise<FollowCreatorOutput> {
+  return api.post<FollowCreatorOutput>(`/api/public/follows`, input);
+}
+
+export interface GetCreationInput {
+  id: string;
+}
+export interface GetCreationOutput {
+  id: string;
+  title: string;
+  caption: string;
+  tags: string[];
+  imageUrl: string;
+  width: number;
+  height: number;
+  isPublic: boolean;
+  createdAt: string;
+  publishedAt: string | null;
+  templateAssetId: string | null;
+  templateTitle: string | null;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  attribution: string | null;
+  creator: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+}
+/** One creation: the owner's own, or a published one from a public creator. */
+export function getCreation(input: GetCreationInput): Promise<GetCreationOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetCreationOutput>(`/api/public/creations/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetCreatorInput {
+  id: string;
+  cursor?: number;
+}
+export interface GetCreatorOutput {
+  creator: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    bio: string;
+    avatarUrl: string | null;
+    stats: {
+      creations: number;
+      followers: number;
+      following: number;
+    };
+    isFollowing: boolean;
+    isSelf: boolean;
+  };
+  creations: {
+    id: string;
+    title: string;
+    caption: string;
+    tags: string[];
+    imageUrl: string;
+    width: number;
+    height: number;
+    isPublic: boolean;
+    createdAt: string;
+    publishedAt: string | null;
+    templateAssetId: string | null;
+    templateTitle: string | null;
+    sourceName: string | null;
+    sourceUrl: string | null;
+    attribution: string | null;
+    creator: {
+      id: string;
+      displayName: string;
+      username: string | null;
+      avatarUrl: string | null;
+    };
+  }[];
+  nextCursor: number | null;
+}
+/** A public creator's profile with their published creations. Private profiles answer not found. */
+export function getCreator(input: GetCreatorInput): Promise<GetCreatorOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetCreatorOutput>(`/api/public/creators/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
 export interface GetProfileOutput {
+  id: string;
   displayName: string;
+  username: string | null;
+  bio: string;
+  avatarUrl: string | null;
+  isPublic: boolean;
   preferences: {
     themeId?: string;
     appearance?: "system" | "light" | "dark" | "__unknown__";
@@ -128,6 +294,17 @@ export interface GetProfileOutput {
     exportFormat?: "webp" | "png" | "__unknown__";
     outline?: boolean;
     outlineWidth?: number;
+  };
+  notificationPrefs: {
+    follows?: boolean;
+    creations?: boolean;
+    templates?: boolean;
+    push?: boolean;
+  };
+  stats: {
+    creations: number;
+    followers: number;
+    following: number;
   };
 }
 export function getProfile(): Promise<GetProfileOutput> {
@@ -168,6 +345,93 @@ export function listFavorites(): Promise<ListFavoritesOutput> {
   return api.get<ListFavoritesOutput>(`/api/public/favorites`).then((data) => _knownEnums(data, {"props":{"favorites":{"items":{"props":{"type":{"enum":["image","cutout","gif"]},"lang":{"enum":["en","he"]},"match":{"enum":["exact","related","fallback"]}}}}}}) as ListFavoritesOutput);
 }
 
+export interface ListFollowsInput {
+  id: string;
+  direction: "followers" | "following";
+  cursor?: number;
+}
+export interface ListFollowsOutput {
+  creators: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    bio: string;
+    avatarUrl: string | null;
+    stats: {
+      creations: number;
+      followers: number;
+      following: number;
+    };
+    isFollowing: boolean;
+    isSelf: boolean;
+  }[];
+  nextCursor: number | null;
+}
+/** Followers or following of a profile the caller may see. Private people are left out. */
+export function listFollows(input: ListFollowsInput): Promise<ListFollowsOutput> {
+  return api.get<ListFollowsOutput>(`/api/public/follows` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListMyCreationsInput {
+  cursor?: number;
+}
+export interface ListMyCreationsOutput {
+  creations: {
+    id: string;
+    title: string;
+    caption: string;
+    tags: string[];
+    imageUrl: string;
+    width: number;
+    height: number;
+    isPublic: boolean;
+    createdAt: string;
+    publishedAt: string | null;
+    templateAssetId: string | null;
+    templateTitle: string | null;
+    sourceName: string | null;
+    sourceUrl: string | null;
+    attribution: string | null;
+    creator: {
+      id: string;
+      displayName: string;
+      username: string | null;
+      avatarUrl: string | null;
+    };
+  }[];
+  nextCursor: number | null;
+}
+/** The signed-in person's creations, private and published, newest first. */
+export function listMyCreations(input: ListMyCreationsInput = {}): Promise<ListMyCreationsOutput> {
+  return api.get<ListMyCreationsOutput>(`/api/public/creations` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListNotificationsOutput {
+  notifications: {
+    id: string;
+    kind: "follow" | "new_creation" | "template_use" | "__unknown__";
+    createdAt: string;
+    read: boolean;
+    count: number;
+    actor: {
+      id: string;
+      displayName: string;
+      username: string | null;
+      avatarUrl: string | null;
+    };
+    creation: {
+      id: string;
+      title: string;
+      imageUrl: string;
+    } | null;
+  }[];
+  unread: number;
+}
+/** The signed-in person's inbox, newest first, with repeated activity from one creator grouped. */
+export function listNotifications(): Promise<ListNotificationsOutput> {
+  return api.get<ListNotificationsOutput>(`/api/public/notifications`).then((data) => _knownEnums(data, {"props":{"notifications":{"items":{"props":{"kind":{"enum":["follow","new_creation","template_use"]}}}}}}) as ListNotificationsOutput);
+}
+
 export interface ListPacksOutput {
   packs: {
     id: string;
@@ -182,6 +446,14 @@ export interface ListPacksOutput {
 /** The person's sticker packs in order, without the sticker pictures. */
 export function listPacks(): Promise<ListPacksOutput> {
   return api.get<ListPacksOutput>(`/api/public/packs`);
+}
+
+export interface MarkNotificationsReadOutput {
+  unread: number;
+}
+/** Marks the whole inbox as read. */
+export function markNotificationsRead(): Promise<MarkNotificationsReadOutput> {
+  return api.post<MarkNotificationsReadOutput>(`/api/public/notifications`);
 }
 
 export interface RemoveFavoriteInput {
@@ -226,6 +498,32 @@ export function saveSticker(input: SaveStickerInput): Promise<SaveStickerOutput>
   return api.put<SaveStickerOutput>(`/api/public/stickers`, input);
 }
 
+export interface SearchCreatorsInput {
+  q?: string;
+  cursor?: number;
+}
+export interface SearchCreatorsOutput {
+  creators: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    bio: string;
+    avatarUrl: string | null;
+    stats: {
+      creations: number;
+      followers: number;
+      following: number;
+    };
+    isFollowing: boolean;
+    isSelf: boolean;
+  }[];
+  nextCursor: number | null;
+}
+/** Public creators by name or username. With no search text: recently active public creators. */
+export function searchCreators(input: SearchCreatorsInput = {}): Promise<SearchCreatorsOutput> {
+  return api.get<SearchCreatorsOutput>(`/api/public/creators` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface SearchMemesInput {
   q?: string;
   filter?: "all" | "templates" | "images" | "cutouts" | "stickers" | "gifs" | "hebrew" | "reactions";
@@ -263,8 +561,77 @@ export function searchMemes(input: SearchMemesInput = {}): Promise<SearchMemesOu
   return api.get<SearchMemesOutput>(`/api/public/search` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"items":{"items":{"props":{"type":{"enum":["image","cutout","gif"]},"lang":{"enum":["en","he"]},"match":{"enum":["exact","related","fallback"]}}}}}}) as SearchMemesOutput);
 }
 
+export interface SetAvatarInput {
+  base64?: string;
+  mime?: "image/jpeg" | "image/png" | "image/webp";
+}
+export interface SetAvatarOutput {
+  avatarUrl: string | null;
+}
+/** Uploads or replaces the signed-in person's profile photo. Send no picture to remove it. */
+export function setAvatar(input: SetAvatarInput = {}): Promise<SetAvatarOutput> {
+  return api.put<SetAvatarOutput>(`/api/public/profile`, input);
+}
+
+export interface UnfollowCreatorInput {
+  id: string;
+}
+export interface UnfollowCreatorOutput {
+  isFollowing: boolean;
+  stats: {
+    creations: number;
+    followers: number;
+    following: number;
+  };
+}
+export function unfollowCreator(input: UnfollowCreatorInput): Promise<UnfollowCreatorOutput> {
+  return api.delete<UnfollowCreatorOutput>(`/api/public/follows` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface UpdateCreationInput {
+  id: string;
+  title?: string;
+  caption?: string;
+  /**
+   * @maxItems 8
+   */
+  tags?: string[];
+  isPublic?: boolean;
+}
+export interface UpdateCreationOutput {
+  id: string;
+  title: string;
+  caption: string;
+  tags: string[];
+  imageUrl: string;
+  width: number;
+  height: number;
+  isPublic: boolean;
+  createdAt: string;
+  publishedAt: string | null;
+  templateAssetId: string | null;
+  templateTitle: string | null;
+  sourceName: string | null;
+  sourceUrl: string | null;
+  attribution: string | null;
+  creator: {
+    id: string;
+    displayName: string;
+    username: string | null;
+    avatarUrl: string | null;
+  };
+}
+/** Edits a creation's title, caption or tags, or publishes or unpublishes it. */
+export function updateCreation(input: UpdateCreationInput): Promise<UpdateCreationOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateCreationOutput>(`/api/public/creations/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface UpdateProfileInput {
   displayName?: string;
+  username?: string;
+  bio?: string;
+  isPublic?: boolean;
   preferences?: {
     themeId?: string;
     appearance?: "system" | "light" | "dark";
@@ -273,9 +640,20 @@ export interface UpdateProfileInput {
     outline?: boolean;
     outlineWidth?: number;
   };
+  notificationPrefs?: {
+    follows?: boolean;
+    creations?: boolean;
+    templates?: boolean;
+    push?: boolean;
+  };
 }
 export interface UpdateProfileOutput {
+  id: string;
   displayName: string;
+  username: string | null;
+  bio: string;
+  avatarUrl: string | null;
+  isPublic: boolean;
   preferences: {
     themeId?: string;
     appearance?: "system" | "light" | "dark" | "__unknown__";
@@ -284,7 +662,19 @@ export interface UpdateProfileOutput {
     outline?: boolean;
     outlineWidth?: number;
   };
+  notificationPrefs: {
+    follows?: boolean;
+    creations?: boolean;
+    templates?: boolean;
+    push?: boolean;
+  };
+  stats: {
+    creations: number;
+    followers: number;
+    following: number;
+  };
 }
+/** Changes the signed-in person's name, username, bio, visibility, preferences or notification choices. */
 export function updateProfile(input: UpdateProfileInput = {}): Promise<UpdateProfileOutput> {
   return api.patch<UpdateProfileOutput>(`/api/public/profile`, input).then((data) => _knownEnums(data, {"props":{"preferences":{"props":{"appearance":{"enum":["system","light","dark"]},"exportFormat":{"enum":["webp","png"]}}}}}) as UpdateProfileOutput);
 }
