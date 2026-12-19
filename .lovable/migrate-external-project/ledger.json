@@ -1,0 +1,13 @@
+[
+  {"capability":"code: Expo phone app (search, preview, report, legal, settings, themes, onboarding)","source":"github expo/","outcome":"migrate","status":"pending","next_action":"copy screens, components and lib into expo/"},
+  {"capability":"code: backend API routes (search, image, reports, favorites, packs, stickers, profile, version)","source":"github src/routes/api/public","outcome":"migrate","status":"pending","next_action":"copy routes and schemas, regenerate phone client"},
+  {"capability":"schema: takedown_reports, report_rate_limits, blocked_assets, profiles, favorites, sticker_packs, stickers","source":"github drizzle/migrations","outcome":"migrate","status":"pending","next_action":"apply both migrations to Lovable Cloud"},
+  {"capability":"records","source":"none exported","outcome":"migrate","status":"pending","next_action":"ask user for table exports after preview"},
+  {"capability":"auth identities (email sign-in)","source":"Lovable Cloud auth of the source project","outcome":"migrate","status":"pending","next_action":"ask user for user export; enable email sign-in here"},
+  {"capability":"authorization (row-level security)","source":"github drizzle/migrations","outcome":"migrate","status":"pending","next_action":"apply with schema, verify"},
+  {"capability":"uploaded file bytes","source":"none detected","outcome":"none","status":"pending","next_action":"confirm no storage buckets in source"},
+  {"capability":"external providers: Imgflip, Openverse, Wikimedia Commons (keyless public APIs)","source":"github src/lib/meme-search","outcome":"preserve","status":"pending","next_action":"verify live search"},
+  {"capability":"public endpoints","source":"github src/routes/api/public","outcome":"preserve","status":"pending","next_action":"verify"},
+  {"capability":"secrets","source":"none required (public keys only)","outcome":"none","status":"pending","next_action":"confirm"},
+  {"capability":"verification","source":"-","outcome":"-","status":"pending","next_action":"build, typecheck, tests, Quick view"}
+]

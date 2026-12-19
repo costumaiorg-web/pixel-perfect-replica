@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797709600836,
+      "tag": "0000_memenova_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797709654861,
+      "tag": "0001_memenova_profiles_library",
+      "breakpoints": true
+    }
+  ]
+}

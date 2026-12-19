@@ -1,14 +1,16 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { Anton_400Regular, useFonts } from "@expo-google-fonts/anton";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colorScheme } from "nativewind";
-import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { colorScheme, vars } from "nativewind";
+import { useEffect, useLayoutEffect } from "react";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
@@ -17,7 +19,8 @@ import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { useStore } from "../lib/store";
+import { radius, themeVariables, useAppColorScheme, useNavigationTheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -57,6 +60,16 @@ export const unstable_settings = {
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
+  const colors = useThemeColors();
+  const navigationTheme = useNavigationTheme();
+  const [fontsLoaded, fontError] = useFonts({ Anton_400Regular });
+  const storeReady = useStore((state) => state.ready);
+  const appearance = useStore((state) => state.settings.appearance);
+
+  useEffect(() => {
+    // The person's choice in the drawer: follow the phone, or stay light or dark.
+    if (storeReady) colorScheme.set(appearance);
+  }, [storeReady, appearance]);
 
   useLayoutEffect(() => {
     // Native applies app.json's userInterfaceStyle itself; on web nothing reads it, so seed NativeWind's store.
@@ -71,27 +84,63 @@ export default function RootLayout() {
   }, [scheme]);
 
   // A few milliseconds on Android and web, while storage answers which screens have had their entrance.
-  if (!entranceReady) return null;
+  if (!entranceReady || (!fontsLoaded && !fontError)) return null;
+
+  const webHeader = Platform.OS === "web" ? { backgroundColor: colors.background } : undefined;
 
   return (
     // Native gesture components need this root, and Expo Router does not provide it.
     <GestureHandlerRootView style={{ flex: 1 }}>
+      {/* The chosen theme's colors, for every semantic class below. */}
+      <View style={[{ flex: 1 }, vars(themeVariables(colors))]}>
       <SafeAreaProvider>
         <LovablePreviewErrorReporter>
           <LovablePreviewSafeArea>
             <LovableSimulatorGuard>
-              <ThemeProvider value={navigationThemes[scheme]}>
+              <ThemeProvider value={navigationTheme}>
                 <LovablePreviewTextSelection />
                 <ReduceMotionSync />
                 <OSBridge />
-                <StatusBar style="auto" />
+                <StatusBar style={scheme === "dark" ? "light" : "dark"} />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <Stack
+                      screenOptions={{
+                        headerShown: false,
+                        ...platformStackOptions,
+                        headerShadowVisible: false,
+                        headerStyle: webHeader,
+                        contentStyle: { backgroundColor: colors.background },
+                      }}
+                    >
+                      <Stack.Screen name="index" />
+                      <Stack.Screen
+                        name="preview"
+                        options={{
+                          presentation: "formSheet",
+                          sheetAllowedDetents: [0.9],
+                          sheetGrabberVisible: true,
+                          sheetCornerRadius: radius.hero,
+                        }}
+                      />
+                      <Stack.Screen
+                        name="report"
+                        options={{
+                          presentation: "formSheet",
+                          sheetAllowedDetents: [0.9],
+                          sheetGrabberVisible: true,
+                          sheetCornerRadius: radius.hero,
+                          headerShown: true,
+                          title: "Report picture",
+                        }}
+                      />
+                      <Stack.Screen name="editor" options={{ headerShown: true, title: "Sticker editor" }} />
+                      <Stack.Screen name="library" options={{ headerShown: true, title: "Library" }} />
+                      <Stack.Screen name="pack/[id]" options={{ headerShown: true, title: "Pack" }} />
+                      <Stack.Screen name="settings" options={{ headerShown: true, title: "Export defaults" }} />
+                      <Stack.Screen name="legal" options={{ headerShown: true, title: "Legal & sources" }} />
+                    </Stack>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>
@@ -99,6 +148,7 @@ export default function RootLayout() {
           </LovablePreviewSafeArea>
         </LovablePreviewErrorReporter>
       </SafeAreaProvider>
+      </View>
     </GestureHandlerRootView>
   );
 }

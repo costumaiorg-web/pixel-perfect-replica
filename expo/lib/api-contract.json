@@ -1,0 +1,1049 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "addFavorite",
+      "method": "POST",
+      "path": "/api/public/favorites",
+      "file": "src/routes/api/public/favorites.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "asset": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "cutout",
+                  "gif"
+                ]
+              },
+              "imageUrl": {
+                "type": "string"
+              },
+              "thumbUrl": {
+                "type": "string"
+              },
+              "downloadUrl": {
+                "type": "string"
+              },
+              "width": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "sourceName": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string"
+              },
+              "licenseOrAttribution": {
+                "type": "string"
+              },
+              "creator": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lang": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "he"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "match": {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "related",
+                  "fallback"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "type",
+              "imageUrl",
+              "thumbUrl",
+              "downloadUrl",
+              "width",
+              "height",
+              "sourceName",
+              "sourceUrl",
+              "licenseOrAttribution",
+              "creator",
+              "lang",
+              "tags"
+            ]
+          }
+        },
+        "required": [
+          "asset"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createTakedownReport",
+      "method": "POST",
+      "path": "/api/public/reports",
+      "file": "src/routes/api/public/reports.ts",
+      "summary": "Report a picture for copyright, privacy or offensive content. Needs no account.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "imageUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sourceName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sourceUrl": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "copyright",
+              "privacy",
+              "offensive",
+              "other"
+            ]
+          },
+          "details": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "contactEmail": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "assetId",
+          "imageUrl",
+          "sourceName",
+          "sourceUrl",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/profile",
+      "file": "src/routes/api/public/profile.ts",
+      "summary": "Deletes the signed-in account with its profile, favorites and sticker packs.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deletePack",
+      "method": "DELETE",
+      "path": "/api/public/packs",
+      "file": "src/routes/api/public/packs.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteSticker",
+      "method": "DELETE",
+      "path": "/api/public/stickers",
+      "file": "src/routes/api/public/stickers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fetchImage",
+      "method": "GET",
+      "path": "/api/public/image",
+      "file": "src/routes/api/public/image.ts",
+      "summary": "The bytes of a search result's picture, for saving, sharing and the sticker editor.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "base64",
+          "mime",
+          "bytes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getProfile",
+      "method": "GET",
+      "path": "/api/public/profile",
+      "file": "src/routes/api/public/profile.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "themeId": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "fastMode": {
+                "type": "boolean"
+              },
+              "exportFormat": {
+                "type": "string",
+                "enum": [
+                  "webp",
+                  "png"
+                ]
+              },
+              "outline": {
+                "type": "boolean"
+              },
+              "outlineWidth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "displayName",
+          "preferences"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getStickerImage",
+      "method": "GET",
+      "path": "/api/public/stickers",
+      "file": "src/routes/api/public/stickers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "base64": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base64",
+          "mime"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listFavorites",
+      "method": "GET",
+      "path": "/api/public/favorites",
+      "file": "src/routes/api/public/favorites.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "favorites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "cutout",
+                    "gif"
+                  ]
+                },
+                "imageUrl": {
+                  "type": "string"
+                },
+                "thumbUrl": {
+                  "type": "string"
+                },
+                "downloadUrl": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                },
+                "sourceName": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "licenseOrAttribution": {
+                  "type": "string"
+                },
+                "creator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lang": {
+                  "type": "string",
+                  "enum": [
+                    "en",
+                    "he"
+                  ]
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "match": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "related",
+                    "fallback"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "type",
+                "imageUrl",
+                "thumbUrl",
+                "downloadUrl",
+                "width",
+                "height",
+                "sourceName",
+                "sourceUrl",
+                "licenseOrAttribution",
+                "creator",
+                "lang",
+                "tags"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "favorites"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listPacks",
+      "method": "GET",
+      "path": "/api/public/packs",
+      "file": "src/routes/api/public/packs.ts",
+      "summary": "The person's sticker packs in order, without the sticker pictures.",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "stickers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title",
+                      "createdAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "stickers"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "packs"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeFavorite",
+      "method": "DELETE",
+      "path": "/api/public/favorites",
+      "file": "src/routes/api/public/favorites.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "assetId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "savePack",
+      "method": "PUT",
+      "path": "/api/public/packs",
+      "file": "src/routes/api/public/packs.ts",
+      "summary": "Creates or renames a pack, sets its place, and sets the order of its stickers.",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "stickerOrder": {
+            "maxItems": 120,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "saveSticker",
+      "method": "PUT",
+      "path": "/api/public/stickers",
+      "file": "src/routes/api/public/stickers.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "packId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "mime": {
+            "type": "string",
+            "enum": [
+              "image/webp",
+              "image/png"
+            ]
+          },
+          "base64": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 700000
+          }
+        },
+        "required": [
+          "id",
+          "packId",
+          "title",
+          "position",
+          "mime",
+          "base64"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "searchMemes",
+      "method": "GET",
+      "path": "/api/public/search",
+      "file": "src/routes/api/public/search.ts",
+      "summary": "Search memes, reaction pictures, cutouts and GIFs across every legal source.",
+      "public": true,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "all",
+              "templates",
+              "images",
+              "cutouts",
+              "stickers",
+              "gifs",
+              "hebrew",
+              "reactions"
+            ]
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "image",
+                    "cutout",
+                    "gif"
+                  ]
+                },
+                "imageUrl": {
+                  "type": "string"
+                },
+                "thumbUrl": {
+                  "type": "string"
+                },
+                "downloadUrl": {
+                  "type": "string"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                },
+                "sourceName": {
+                  "type": "string"
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "licenseOrAttribution": {
+                  "type": "string"
+                },
+                "creator": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "lang": {
+                  "type": "string",
+                  "enum": [
+                    "en",
+                    "he"
+                  ]
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "match": {
+                  "type": "string",
+                  "enum": [
+                    "exact",
+                    "related",
+                    "fallback"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "type",
+                "imageUrl",
+                "thumbUrl",
+                "downloadUrl",
+                "width",
+                "height",
+                "sourceName",
+                "sourceUrl",
+                "licenseOrAttribution",
+                "creator",
+                "lang",
+                "tags"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "expanded": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "ok": {
+                  "type": "boolean"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "name",
+                "ok",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "query",
+          "items",
+          "nextCursor",
+          "sources"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "updateProfile",
+      "method": "PATCH",
+      "path": "/api/public/profile",
+      "file": "src/routes/api/public/profile.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "themeId": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "fastMode": {
+                "type": "boolean"
+              },
+              "exportFormat": {
+                "type": "string",
+                "enum": [
+                  "webp",
+                  "png"
+                ]
+              },
+              "outline": {
+                "type": "boolean"
+              },
+              "outlineWidth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "preferences": {
+            "type": "object",
+            "properties": {
+              "themeId": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "appearance": {
+                "type": "string",
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "fastMode": {
+                "type": "boolean"
+              },
+              "exportFormat": {
+                "type": "string",
+                "enum": [
+                  "webp",
+                  "png"
+                ]
+              },
+              "outline": {
+                "type": "boolean"
+              },
+              "outlineWidth": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "displayName",
+          "preferences"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/meme.ts": "sha256:dd8279e6257d319346980f7316d6afbf00e23f19a93d721d2d069f48ec84d50f",
+    "src/lib/meme-search/dictionary.ts": "sha256:2fbfc6d34e198a18a6bb57c70ae65c647ec28db5306d6c0a9d66a196aba90789",
+    "src/lib/meme-search/providers.server.ts": "sha256:b12abcdb4831f290a2288497b138158810edea6e364730826af600d461740ad2",
+    "src/lib/meme-search/rank.ts": "sha256:4c8bfefa3d6af81561cb0189caf3b56ba646d3af8d9f9b9d4135e48379e8b238",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/favorites.ts": "sha256:48a12071a0594c2639cdbf46e28809535d6dd3cc1520bc2274ab4d6e745955ab",
+    "src/routes/api/public/image.ts": "sha256:b01868bfd29033ac555a90f61343a0af10b4500881e64d9d1205e43edfa0c066",
+    "src/routes/api/public/packs.ts": "sha256:acdbfd06f8511cc6d81c316d49deba4c34ff873bae4a5adcbcef107b51e256e9",
+    "src/routes/api/public/profile.ts": "sha256:c78b5d5ffb5b6bc4f0dfcecbdd61a8b25bef819533b6c6b18db17609507e3085",
+    "src/routes/api/public/reports.ts": "sha256:7b9eb5feec754467151f6124bb9a4f543ebedc1fed7854620ec309f80686d9de",
+    "src/routes/api/public/search.ts": "sha256:6baaef6218049eefb2ef017449fe70e26720ed4085c88a94274ea657c91ea795",
+    "src/routes/api/public/stickers.ts": "sha256:002621e903390b78ea2c363ce38f2bf64f225148dd7c383958cdfdea586392d9",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

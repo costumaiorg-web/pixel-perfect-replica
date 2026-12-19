@@ -1,17 +1,21 @@
 {
   "expo": {
-    "name": "Untitled",
-    "slug": "pbd53a358f23f46458c2fdbaf1b756db9",
+    "name": "MemeNova",
+    "slug": "p0eaccac2f4474df691afe723a59f5412",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "scheme": "pbd53a358f23f46458c2fdbaf1b756db9",
-    "platforms": ["ios", "android", "web"],
+    "scheme": "p0eaccac2f4474df691afe723a59f5412",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
-      "bundleIdentifier": "app.pbd53a358f23f46458c2fdbaf1b756db9"
+      "bundleIdentifier": "app.p0eaccac2f4474df691afe723a59f5412"
     },
     "web": {
       "bundler": "metro",
@@ -24,10 +28,20 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": false,
+          "savePhotosPermission": "MemeNova saves the memes and stickers you download to your photo library.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ]
     ],
     "android": {
-      "package": "app.pbd53a358f23f46458c2fdbaf1b756db9"
+      "package": "app.p0eaccac2f4474df691afe723a59f5412"
     }
   }
 }
