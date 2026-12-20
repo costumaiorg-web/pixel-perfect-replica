@@ -2,6 +2,8 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import { Anton_400Regular, useFonts } from "@expo-google-fonts/anton";
+import { Rubik_400Regular, Rubik_700Bold, Rubik_900Black } from "@expo-google-fonts/rubik";
+import { SecularOne_400Regular } from "@expo-google-fonts/secular-one";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -21,6 +23,7 @@ import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { useStore } from "../lib/store";
 import { radius, themeVariables, useAppColorScheme, useNavigationTheme, useThemeColors } from "../lib/theme";
+import { ThemeFlood } from "../components/ThemeFlood";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -62,7 +65,7 @@ export default function RootLayout() {
   const entranceReady = useEntranceReady();
   const colors = useThemeColors();
   const navigationTheme = useNavigationTheme();
-  const [fontsLoaded, fontError] = useFonts({ Anton_400Regular });
+  const [fontsLoaded, fontError] = useFonts({ Anton_400Regular, SecularOne_400Regular, Rubik_400Regular, Rubik_700Bold, Rubik_900Black });
   const storeReady = useStore((state) => state.ready);
   const appearance = useStore((state) => state.settings.appearance);
 
@@ -134,9 +137,7 @@ export default function RootLayout() {
                           title: "Report picture",
                         }}
                       />
-                      <Stack.Screen name="editor" options={{ headerShown: true, title: "Sticker editor" }} />
-                      <Stack.Screen name="library" options={{ headerShown: true, title: "Library" }} />
-                      <Stack.Screen name="pack/[id]" options={{ headerShown: true, title: "Pack" }} />
+                      <Stack.Screen name="theme" options={{ headerShown: true, title: "Colors" }} />
                       <Stack.Screen name="settings" options={{ headerShown: true, title: "Export defaults" }} />
                       <Stack.Screen name="legal" options={{ headerShown: true, title: "Legal & sources" }} />
                     </Stack>
@@ -148,6 +149,7 @@ export default function RootLayout() {
           </LovablePreviewSafeArea>
         </LovablePreviewErrorReporter>
       </SafeAreaProvider>
+      <ThemeFlood />
       </View>
     </GestureHandlerRootView>
   );

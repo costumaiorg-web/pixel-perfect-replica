@@ -3,6 +3,8 @@ import { colorScheme, useColorScheme } from "nativewind";
 import { useSyncExternalStore } from "react";
 import { type ColorValue, DynamicColorIOS, Platform, StyleSheet } from "react-native";
 
+import { buildTheme, COLOR_SETS, type ThemeColors, type ThemePair, type ThemeSeed } from "./palette";
+
 export { innerRadius, radius } from "./radius";
 
 // MemeNova's idea: a cinema marquee at night showing meme captions. Deep violet-black ground, neon sign pink for the
@@ -16,25 +18,17 @@ export const hairline = StyleSheet.hairlineWidth;
 
 /** The caption face: every title, row heading and the query slam. */
 export const displayFont = "Anton_400Regular";
+/** Anton has no Hebrew letters; Secular One carries the same weight for Hebrew captions. */
+export const hebrewDisplayFont = "SecularOne_400Regular";
+const HEBREW = /[\u0590-\u05FF]/;
+export function isHebrew(text: string): boolean {
+  return HEBREW.test(text);
+}
+export function displayFontFor(text: string): string {
+  return isHebrew(text) ? hebrewDisplayFont : displayFont;
+}
 
-export type ThemeColors = {
-  background: string;
-  foreground: string;
-  card: string;
-  cardForeground: string;
-  primary: string;
-  primaryForeground: string;
-  secondary: string;
-  secondaryForeground: string;
-  muted: string;
-  mutedForeground: string;
-  destructive: string;
-  destructiveForeground: string;
-  border: string;
-  input: string;
-  accent: string;
-  accentForeground: string;
-};
+export type { ThemeColors, ThemePair, ThemeSeed };
 
 export type ColorScheme = "light" | "dark";
 
@@ -167,12 +161,18 @@ export const themeIds = Object.keys(themes) as ThemeId[];
 // Hex mirror of the RGB channels in global.css (the Cinema Neon theme); the other themes replace them at the root.
 export const palette = { light: themes.cinema.light, dark: themes.cinema.dark } as const;
 
-let currentTheme: ThemeId = "cinema";
+/** The colors for a saved choice: a named theme, a ready-made set, or the person's own three colors. */
+export function themeFor(id: string, custom: ThemeSeed): ThemePair {
+  if (id in themes) return themes[id as ThemeId];
+  const set = COLOR_SETS.find((entry) => entry.id === id);
+  return buildTheme(set ? set.seed : custom);
+}
+
+let currentPair: ThemePair = themes.cinema;
 const themeListeners = new Set<() => void>();
 
-export function setThemeId(id: ThemeId) {
-  if (id === currentTheme || !(id in themes)) return;
-  currentTheme = id;
+export function setActiveTheme(pair: ThemePair) {
+  currentPair = pair;
   for (const notify of themeListeners) notify();
 }
 
@@ -182,11 +182,7 @@ function subscribeTheme(notify: () => void) {
     themeListeners.delete(notify);
   };
 }
-const readTheme = () => currentTheme;
-
-export function useThemeId(): ThemeId {
-  return useSyncExternalStore(subscribeTheme, readTheme, readTheme);
-}
+const readTheme = () => currentPair;
 
 // NativeWind's store is what `dark:` utilities read, so hook colors and utilities cannot disagree.
 export function useAppColorScheme(): ColorScheme {
@@ -194,7 +190,8 @@ export function useAppColorScheme(): ColorScheme {
 }
 
 export function useThemeColors(): ThemeColors {
-  return themes[useThemeId()][useAppColorScheme()];
+  const pair = useSyncExternalStore(subscribeTheme, readTheme, readTheme);
+  return pair[useAppColorScheme()];
 }
 
 const tokenNames: Record<keyof ThemeColors, string> = {

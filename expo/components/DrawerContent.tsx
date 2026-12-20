@@ -6,9 +6,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SegmentedControl, Toggle } from "@/components/native";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { tick } from "@/lib/haptics";
 import { type Appearance, getHistory, setHistory, updateSettings, useStore } from "@/lib/store";
-import { hairline, space, themeIds, themes, useAppColorScheme, useThemeColors } from "@/lib/theme";
+import { space, useThemeColors } from "@/lib/theme";
 
 import { Icon } from "./Icon";
 import { Wordmark } from "./Wordmark";
@@ -18,8 +17,14 @@ type DrawerContentProps = {
   onSearch: (query: string) => void;
 };
 
-const PLACES: { href: "/library" | "/settings" | "/legal"; label: string; sf: SFSymbol; android: AndroidSymbol }[] = [
-  { href: "/library", label: "Library", sf: "heart", android: "favorite" },
+type Place = { href: "/library" | "/theme" | "/settings" | "/legal" | "/account" | "/creators" | "/notifications"; label: string; sf: SFSymbol; android: AndroidSymbol };
+
+const PLACES: Place[] = [
+  { href: "/account", label: "My profile", sf: "person.crop.circle", android: "account_circle" },
+  { href: "/library", label: "My library", sf: "heart", android: "favorite" },
+  { href: "/creators", label: "Creators", sf: "person.2", android: "group" },
+  { href: "/notifications", label: "Notifications", sf: "bell", android: "notifications" },
+  { href: "/theme", label: "Colors", sf: "paintpalette", android: "palette" },
   { href: "/settings", label: "Export defaults", sf: "square.and.arrow.up", android: "ios_share" },
   { href: "/legal", label: "Legal & sources", sf: "doc.text", android: "description" },
 ];
@@ -35,7 +40,6 @@ export function DrawerContent({ onClose, onSearch }: DrawerContentProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  const scheme = useAppColorScheme();
   const toast = useToast();
   const settings = useStore((state) => state.settings);
   const history = useStore((state) => state.history);
@@ -70,40 +74,8 @@ export function DrawerContent({ onClose, onSearch }: DrawerContentProps) {
 
       <View style={{ gap: space.item }}>
         <Text accessibilityRole="header" className="text-[13px] font-semibold uppercase text-muted-foreground">
-          Theme
+          Light or dark
         </Text>
-        <View className="flex-row gap-stack">
-          {themeIds.map((id) => {
-            const selected = settings.themeId === id;
-            const swatch = themes[id][scheme];
-            return (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                accessibilityLabel={`${themes[id].name} theme`}
-                onPress={() => {
-                  tick();
-                  updateSettings({ themeId: id });
-                }}
-                className="min-h-[76px] flex-1 items-center justify-center gap-stack rounded-control active:opacity-70"
-                style={{
-                  backgroundColor: swatch.background,
-                  borderWidth: selected ? 2 : hairline,
-                  borderColor: selected ? colors.primary : colors.border,
-                }}
-              >
-                <View className="flex-row gap-inline">
-                  <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: swatch.primary }} />
-                  <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: swatch.accent }} />
-                </View>
-                <Text className="text-center text-[13px] font-semibold" style={{ color: swatch.foreground }}>
-                  {themes[id].name}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
         <SegmentedControl
           options={APPEARANCES}
           value={settings.appearance}

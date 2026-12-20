@@ -2,13 +2,15 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useSyncExternalStore } from "react";
 
 import type { MemeAsset } from "./memes";
-import { setThemeId, themes, type ThemeId } from "./theme";
+import { setActiveTheme, themeFor, type ThemeSeed } from "./theme";
 
 export type Appearance = "system" | "light" | "dark";
 export type ExportFormat = "webp" | "png";
 
 export type Settings = {
-  themeId: ThemeId;
+  /** A named theme ("cinema"), a ready-made set ("set-ocean") or "custom" for the person's own colors. */
+  themeId: string;
+  custom: ThemeSeed;
   appearance: Appearance;
   /** Skips the search intro so repeat searches stay quick. */
   fastMode: boolean;
@@ -36,6 +38,7 @@ let state: State = {
   ready: false,
   settings: {
     themeId: "cinema",
+    custom: { primary: "#ff3d9a", accent: "#3de8ff", ground: "#6c5ce7" },
     appearance: "dark",
     fastMode: false,
     onboarded: false,
@@ -73,8 +76,7 @@ AsyncStorage.getItem(STORAGE_KEY)
   .then((raw) => {
     const saved = raw ? (JSON.parse(raw) as Partial<State>) : {};
     const settings = { ...state.settings, ...saved.settings };
-    if (!(settings.themeId in themes)) settings.themeId = "cinema";
-    setThemeId(settings.themeId);
+    setActiveTheme(themeFor(settings.themeId, settings.custom));
     state = {
       ready: true,
       settings,
@@ -102,8 +104,9 @@ export function newId(): string {
 }
 
 export function updateSettings(patch: Partial<Settings>) {
-  if (patch.themeId) setThemeId(patch.themeId);
-  commit({ ...state, settings: { ...state.settings, ...patch } });
+  const settings = { ...state.settings, ...patch };
+  if (patch.themeId || patch.custom) setActiveTheme(themeFor(settings.themeId, settings.custom));
+  commit({ ...state, settings });
 }
 
 export function addHistory(query: string) {
